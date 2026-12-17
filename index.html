@@ -1,255 +1,379 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f6f5f1">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <title>我的 BL 書櫃</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
-  <style>
-    :root { color-scheme: light; }
-    * { -webkit-tap-highlight-color: transparent; }
-    body { background:#f6f5f1; color:#343b37; font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC","Segoe UI",sans-serif; }
-    button,input,textarea,select { font:inherit; }
-    .safe-bottom { padding-bottom:calc(1rem + env(safe-area-inset-bottom)); }
-    .soft-shadow { box-shadow:0 8px 28px rgba(54,63,57,.055); }
-    .cover-fallback { background:linear-gradient(145deg,#e7e8df,#d9ddd3); }
-    .line-clamp-2 { display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden; }
-    .modal-backdrop { background:rgba(34,40,36,.34); backdrop-filter:blur(5px); }
-    input:focus,textarea:focus,select:focus { outline:2px solid #aab6a8; outline-offset:1px; }
-    .star { color:#b28d58; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f6f2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>BL漫畫心得 by CH</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+<style>
+:root{color-scheme:light;--paper:#f7f6f2;--ink:#242923;--muted:#858b80;--line:#dedfd7;--accent:#7d8979;--clay:#b58e78}
+*{-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Helvetica Neue",-apple-system,BlinkMacSystemFont,"Noto Sans TC","Segoe UI",sans-serif}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+::selection{background:#dfe5dc;color:#283128}
+.safe-bottom{padding-bottom:calc(1rem + env(safe-area-inset-bottom))}
+.masthead{border-bottom:1px solid var(--line)}
+.eyebrow{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+.display-title{font-family:"Times New Roman","Noto Serif TC",serif;font-weight:400;letter-spacing:-.055em;line-height:.98}
+.editorial-rule{height:1px;background:var(--line)}
+.cover-wrap{background:#e9e8e1;overflow:hidden;position:relative}
+.cover-wrap img{transition:transform .75s cubic-bezier(.2,.7,.2,1),filter .5s}
+.book-card:hover .cover-wrap img{transform:scale(1.045);filter:saturate(.92)}
+.book-card{animation:rise .55s both;transition:transform .35s ease}
+.book-card:hover{transform:translateY(-4px)}
+.book-card:active{transform:scale(.985)}
+@keyframes rise{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:translateY(0)}}
+.fade-enter-active,.fade-leave-active{transition:opacity .22s ease,transform .22s ease}
+.fade-enter-from,.fade-leave-to{opacity:0;transform:translateY(8px)}
+.modal-backdrop{background:rgba(28,32,28,.42);backdrop-filter:blur(8px)}
+.panel{background:#fbfaf7;border:1px solid rgba(255,255,255,.65);box-shadow:0 24px 80px rgba(30,35,29,.16)}
+.field{width:100%;border:1px solid #dedfd7;background:#fff;padding:12px 13px;font-size:13px;transition:border-color .2s,box-shadow .2s}
+.field:focus{outline:none;border-color:#8b9888;box-shadow:0 0 0 3px rgba(125,137,121,.12)}
+.pill{border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:11px;transition:all .2s}
+.pill.active{background:#303830;color:white;border-color:#303830}
+.tag-chip{display:inline-flex;align-items:center;gap:7px;border:1px solid #dfe1d8;background:#f1f2ec;color:#5f6b5d;padding:6px 10px;font-size:11px;transition:all .2s}
+.tag-chip.selected{background:#354137;border-color:#354137;color:#fff}
+.star{color:#a98555}
+.page-btn{min-width:34px;height:34px;padding:0 9px;border:1px solid var(--line);font-size:11px;background:#fff;color:#5e665d}
+.page-btn.active{background:#303830;color:#fff;border-color:#303830}
+.page-btn:disabled{opacity:.35;cursor:not-allowed}
+.soft-input{border:1px solid var(--line);background:#fff;padding:8px 10px;font-size:12px;width:66px}
+.soft-input:focus{outline:none;border-color:#8b9888}
+.hero-mark{font-family:"Times New Roman",serif;font-size:clamp(76px,17vw,190px);line-height:.78;letter-spacing:-.08em;color:#e4e4dc;user-select:none}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
 </head>
 <body>
 <div id="app" class="min-h-screen">
-  <header class="sticky top-0 z-20 border-b border-[#e8e7e0] bg-[#f6f5f1]/95 backdrop-blur">
-    <div class="mx-auto flex max-w-5xl items-center justify-between px-4 pb-3 pt-4">
-      <div>
-        <p class="text-[11px] tracking-[.22em] text-[#899188]">MY READING JOURNAL</p>
-        <h1 class="mt-1 text-2xl font-semibold tracking-wide text-[#38423b]">我的 BL 書櫃</h1>
-      </div>
-      <button @click="openAdd" class="rounded-full bg-[#59685d] px-4 py-2.5 text-sm font-medium text-white shadow-sm active:scale-95">＋ 新增漫畫</button>
+<header class="masthead">
+  <div class="mx-auto max-w-7xl px-5 sm:px-8">
+    <div class="flex items-center justify-between py-5">
+      <a href="#" class="eyebrow !text-[#343c34] no-underline">CH / PERSONAL ARCHIVE</a>
+      <nav class="hidden sm:flex items-center gap-7 eyebrow">
+        <a href="#collection" class="hover:text-[#303830]">COLLECTION</a>
+        <a href="#archive-note" class="hover:text-[#303830]">THE JOURNAL</a>
+      </nav>
+      <button @click="openAdd" class="border border-[#303830] px-4 py-2 text-[11px] tracking-wider hover:bg-[#303830] hover:text-white transition">＋ 新增作品</button>
     </div>
-    <div class="mx-auto max-w-5xl px-4 pb-3">
-      <div class="relative">
-        <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#9aa198]">⌕</span>
-        <input v-model.trim="query" type="search" placeholder="搜尋漫畫名稱或作者" class="w-full rounded-2xl border border-[#e7e6df] bg-white py-3 pl-9 pr-4 text-sm placeholder:text-[#a6aaa3]">
-      </div>
-      <div class="mt-3 flex gap-2 overflow-x-auto pb-1">
-        <button v-for="s in statusOptions" :key="s" @click="activeStatus=s" :class="activeStatus===s?'bg-[#59685d] text-white':'bg-white text-[#69736b] border border-[#e8e7e0]'" class="shrink-0 rounded-full px-4 py-2 text-xs">{{s==='全部'?'全部作品':s}}</button>
+  </div>
+</header>
+
+<main class="mx-auto max-w-7xl px-5 sm:px-8">
+  <section class="relative overflow-hidden border-b border-[#dedfd7] py-12 sm:py-20">
+    <div class="relative z-10 max-w-3xl">
+      <p class="eyebrow mb-5">A PERSONAL BL COMIC JOURNAL · EST. 2026</p>
+      <h1 class="display-title text-[clamp(3.4rem,9vw,7.8rem)]">BL漫畫心得</h1>
+      <div class="mt-4 flex flex-wrap items-end justify-between gap-5">
+        <p class="text-sm tracking-[.16em] text-[#858b80]">by CH <span class="mx-2 text-[#c4c5bc]">/</span> 收藏、閱讀，以及那些留下來的故事。</p>
+        <p class="eyebrow">VOL. 01 — READING ARCHIVE</p>
       </div>
     </div>
-  </header>
+    <div class="hero-mark absolute -right-2 bottom-0 hidden sm:block" aria-hidden="true">CH.</div>
+  </section>
 
-  <main class="mx-auto max-w-5xl px-4 pb-28 pt-5">
-    <section class="mb-5 grid grid-cols-3 gap-2">
-      <div class="rounded-2xl bg-white p-3 soft-shadow">
-        <p class="text-[11px] text-[#929990]">收藏作品</p><p class="mt-1 text-xl font-semibold">{{books.length}}<span class="ml-1 text-xs font-normal text-[#929990]">本</span></p>
-      </div>
-      <div class="rounded-2xl bg-white p-3 soft-shadow">
-        <p class="text-[11px] text-[#929990]">已閱讀</p><p class="mt-1 text-xl font-semibold">{{countStatus('已閱讀')}}<span class="ml-1 text-xs font-normal text-[#929990]">本</span></p>
-      </div>
-      <div class="rounded-2xl bg-white p-3 soft-shadow">
-        <p class="text-[11px] text-[#929990]">追更中</p><p class="mt-1 text-xl font-semibold">{{countStatus('追更中')}}<span class="ml-1 text-xs font-normal text-[#929990]">本</span></p>
-      </div>
-    </section>
+  <section class="grid grid-cols-3 border-b border-[#dedfd7] py-5">
+    <div><p class="eyebrow">COLLECTED</p><p class="mt-1 text-2xl font-light tracking-tight">{{books.length}}<span class="ml-1 text-xs text-[#858b80]">作品</span></p></div>
+    <div class="border-l border-[#dedfd7] pl-4 sm:pl-7"><p class="eyebrow">FINISHED</p><p class="mt-1 text-2xl font-light tracking-tight">{{countStatus('已閱讀')}}<span class="ml-1 text-xs text-[#858b80]">作品</span></p></div>
+    <div class="border-l border-[#dedfd7] pl-4 sm:pl-7"><p class="eyebrow">FOLLOWING</p><p class="mt-1 text-2xl font-light tracking-tight">{{countStatus('追更中')}}<span class="ml-1 text-xs text-[#858b80]">作品</span></p></div>
+  </section>
 
-    <div class="mb-3 flex items-center justify-between">
+  <section id="collection" class="pt-8 sm:pt-12">
+    <div class="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
       <div>
-        <h2 class="text-base font-semibold text-[#465047]">{{activeStatus==='全部'?'所有漫畫':activeStatus}}</h2>
-        <p class="mt-0.5 text-xs text-[#9aa198]">共 {{filteredBooks.length}} 部作品</p>
+        <p class="eyebrow mb-2">THE COLLECTION / 01</p>
+        <h2 class="display-title text-4xl sm:text-5xl">作品典藏</h2>
+        <p class="mt-3 text-xs text-[#858b80]">共 {{filteredBooks.length}} 部符合條件的作品</p>
       </div>
-      <select v-model="sortBy" class="rounded-xl border border-[#e7e6df] bg-white px-3 py-2 text-xs text-[#687269]">
-        <option value="title">依書名排序</option>
-        <option value="rating">評分由高至低</option>
-        <option value="newest">最近新增</option>
+      <div class="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(210px,1fr)_150px_150px] lg:w-[620px]">
+        <input v-model.trim="query" type="search" placeholder="搜尋漫畫名稱或作者" class="field">
+        <select v-model="activeStatus" class="field"><option v-for="s in statusOptions" :key="s" :value="s">{{s==='全部'?'所有閱讀狀態':s}}</option></select>
+        <select v-model="ratingFilter" class="field">
+          <option value="all">所有評分</option><option value="unrated">尚未評分</option>
+          <option value="4.5">4.5 分以上</option><option value="4">4 分以上</option>
+          <option value="3">3 分以上</option><option value="2">2 分以上</option><option value="1">1 分以上</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="mt-7 flex flex-wrap items-center justify-between gap-3 border-y border-[#dedfd7] py-3">
+      <div class="flex flex-wrap gap-2">
+        <button v-for="s in statusOptions" :key="'tab-'+s" @click="activeStatus=s" :class="activeStatus===s?'active':''" class="pill">{{s==='全部'?'全部':s}}</button>
+      </div>
+      <select v-model="sortBy" class="border-0 bg-transparent py-2 text-[11px] text-[#687166] focus:outline-none">
+        <option value="title">書名排序</option><option value="rating">評分高至低</option><option value="newest">最近新增</option>
       </select>
     </div>
 
-    <div v-if="filteredBooks.length" class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
-      <article v-for="book in filteredBooks" :key="book.id" @click="openDetail(book)" class="group cursor-pointer overflow-hidden rounded-2xl border border-[#ecebe5] bg-white soft-shadow transition active:scale-[.98]">
-        <div class="relative aspect-[3/4] overflow-hidden">
+    <div v-if="filteredBooks.length" class="flex items-center justify-between py-4">
+      <p class="eyebrow">SHOWING {{(currentPage-1)*pageSize+1}}—{{Math.min(currentPage*pageSize,filteredBooks.length)}} / {{filteredBooks.length}}</p>
+      <div class="flex items-center gap-2 text-[11px] text-[#858b80]"><span>每頁</span><span class="text-[#343c34]">20</span><span>部作品</span></div>
+    </div>
+
+    <div v-if="filteredBooks.length" class="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-6 sm:gap-y-10 lg:grid-cols-4 xl:grid-cols-5">
+      <article v-for="(book,index) in paginatedBooks" :key="book.id" @click="openDetail(book)" class="book-card cursor-pointer" :style="{animationDelay:(index%20)*28+'ms'}">
+        <div class="cover-wrap aspect-[3/4]">
           <img v-if="book.cover" :src="book.cover" :alt="book.title" class="h-full w-full object-cover" @error="book.coverError=true" v-show="!book.coverError">
-          <div v-if="!book.cover || book.coverError" class="cover-fallback flex h-full w-full flex-col items-center justify-center px-4 text-center">
-            <span class="text-3xl text-[#9ca99c]">✿</span><span class="mt-3 text-xs tracking-widest text-[#7d897e]">MY BOOKSHELF</span>
+          <div v-if="!book.cover || book.coverError" class="flex h-full w-full flex-col items-center justify-center bg-[#e8e8e0] text-center">
+            <span class="font-serif text-5xl font-light text-[#a5ad9f]">✳</span><span class="mt-4 text-[9px] tracking-[.2em] text-[#92998d]">NO COVER</span>
           </div>
-          <span class="absolute left-2 top-2 rounded-full bg-white/90 px-2.5 py-1 text-[10px] text-[#68756a]">{{book.status}}</span>
+          <span class="absolute bottom-2 left-2 bg-[#f7f6f2]/90 px-2 py-1 text-[9px] tracking-wider text-[#505a4f]">{{book.status}}</span>
         </div>
-        <div class="p-3">
-          <h3 class="line-clamp-2 min-h-[2.5rem] text-sm font-semibold leading-5 text-[#414a43]">{{book.title}}</h3>
-          <p class="mt-1 truncate text-[11px] text-[#9a9f98]">{{book.author || '作者未填寫'}}</p>
-          <div class="mt-2 flex items-center justify-between">
-            <span class="text-[11px] text-[#a0a49d]">{{Number(book.rating)>0 ? '★ '+Number(book.rating).toFixed(1)+'/5' : '尚未評分'}}</span>
-            <span class="text-xs text-[#9aa198]">查看 ›</span>
+        <div class="pt-3">
+          <div class="flex items-start justify-between gap-2">
+            <h3 class="line-clamp-2 text-[13px] font-medium leading-5 tracking-wide">{{book.title}}</h3>
+            <span class="shrink-0 text-[10px] star" v-if="Number(book.rating)>0">★ {{Number(book.rating).toFixed(1)}}</span>
+          </div>
+          <p class="mt-1 truncate text-[10px] tracking-wide text-[#969b91]">{{book.author||'作者未填寫'}}</p>
+          <div v-if="book.tags && book.tags.length" class="mt-2 flex flex-wrap gap-1">
+            <span v-for="tag in book.tags.slice(0,2)" :key="tag" class="text-[9px] text-[#858b80]">#{{tag}}</span>
+            <span v-if="book.tags.length>2" class="text-[9px] text-[#a4a89f]">+{{book.tags.length-2}}</span>
           </div>
         </div>
       </article>
     </div>
-    <div v-else class="rounded-3xl border border-dashed border-[#d9ddd5] bg-white/70 px-6 py-14 text-center">
-      <div class="text-3xl text-[#aab4a8]">⌕</div>
-      <p class="mt-3 text-sm text-[#657166]">沒有找到符合的漫畫</p>
-      <p class="mt-1 text-xs text-[#a0a69e]">試試其他關鍵字，或新增一本漫畫。</p>
+    <div v-else class="border-y border-[#dedfd7] py-20 text-center">
+      <p class="display-title text-4xl text-[#c4c7bd]">No results</p><p class="mt-3 text-xs text-[#858b80]">沒有找到符合條件的作品，試試調整搜尋或篩選條件。</p>
     </div>
 
-    <section class="mt-8 rounded-2xl bg-[#eceee7] p-4">
-      <h3 class="text-sm font-semibold text-[#566257]">書櫃備份</h3>
-      <p class="mt-1 text-xs leading-5 text-[#818a80]">資料儲存在目前瀏覽器。建議定期匯出備份，換裝置或清除瀏覽資料前先保存。</p>
-      <div class="mt-3 flex flex-wrap gap-2">
-        <button @click="exportData" class="rounded-xl bg-white px-3 py-2 text-xs text-[#59685d]">匯出備份</button>
-        <label class="cursor-pointer rounded-xl bg-white px-3 py-2 text-xs text-[#59685d]">匯入備份<input type="file" accept="application/json" class="hidden" @change="importData"></label>
+    <div v-if="filteredBooks.length" class="flex flex-wrap items-center justify-between gap-3 border-t border-[#dedfd7] py-5">
+      <div class="flex items-center gap-1">
+        <button class="page-btn" @click="goToPage(currentPage-1)" :disabled="currentPage===1">‹</button>
+        <button v-for="page in visiblePages" :key="'p-'+page" @click="goToPage(page)" :class="page===currentPage?'active':''" class="page-btn">{{page}}</button>
+        <button class="page-btn" @click="goToPage(currentPage+1)" :disabled="currentPage===pageCount">›</button>
       </div>
-    </section>
-  </main>
-
-  <!-- 新增／編輯 -->
-  <div v-if="formOpen" class="modal-backdrop fixed inset-0 z-40 flex items-end justify-center sm:items-center" @click.self="formOpen=false">
-    <section class="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-[#fbfaf7] p-5 safe-bottom sm:rounded-3xl">
-      <div class="mb-5 flex items-center justify-between">
-        <h2 class="text-lg font-semibold">{{editingId?'編輯漫畫':'新增漫畫'}}</h2>
-        <button @click="formOpen=false" class="rounded-full bg-[#eeeee8] px-3 py-1.5 text-sm text-[#727b72]">✕</button>
-      </div>
-      <form @submit.prevent="saveBook" class="space-y-4">
-        <label class="block"><span class="mb-1.5 block text-xs text-[#778176]">漫畫名稱 <b class="text-[#b17d6c]">*</b></span><input v-model.trim="form.title" required placeholder="輸入漫畫名稱" class="w-full rounded-xl border border-[#e5e5de] bg-white px-3 py-3 text-sm"></label>
-        <label class="block"><span class="mb-1.5 block text-xs text-[#778176]">作者</span><input v-model.trim="form.author" placeholder="作者名稱" class="w-full rounded-xl border border-[#e5e5de] bg-white px-3 py-3 text-sm"></label>
-        <label class="block"><span class="mb-1.5 block text-xs text-[#778176]">漫畫連結</span><input v-model.trim="form.url" type="url" placeholder="https://..." class="w-full rounded-xl border border-[#e5e5de] bg-white px-3 py-3 text-sm"></label>
-        <label class="block"><span class="mb-1.5 block text-xs text-[#778176]">封面圖片網址（選填）</span><input v-model.trim="form.cover" type="url" placeholder="貼上封面圖片網址" class="w-full rounded-xl border border-[#e5e5de] bg-white px-3 py-3 text-sm"></label>
-        <div class="grid grid-cols-2 gap-3">
-          <label class="block"><span class="mb-1.5 block text-xs text-[#778176]">閱讀狀態</span><select v-model="form.status" class="w-full rounded-xl border border-[#e5e5de] bg-white px-3 py-3 text-sm"><option>未閱讀</option><option>已閱讀</option><option>追更中</option></select></label>
-          <div class="block"><div class="mb-2 flex items-center justify-between"><span class="text-xs text-[#778176]">推薦評分</span><span class="text-sm font-semibold text-[#68765f]">{{Number(form.rating).toFixed(1)}} / 5</span></div><input v-model.number="form.rating" type="range" min="0" max="5" step="0.5" class="w-full accent-[#71816f]"><div class="mt-1 flex justify-between text-[10px] text-[#a0a69e]"><span>0</span><span>0.5</span><span>1</span><span>1.5</span><span>2</span><span>2.5</span><span>3</span><span>3.5</span><span>4</span><span>4.5</span><span>5</span></div></div>
-        </div>
-        <label class="block"><span class="mb-1.5 block text-xs text-[#778176]">漫畫心得</span><textarea v-model.trim="form.review" rows="5" placeholder="記錄劇情、喜歡的角色、名場面，或讀完後的感想……" class="w-full resize-y rounded-xl border border-[#e5e5de] bg-white px-3 py-3 text-sm leading-6"></textarea></label>
-        <div class="flex gap-2 pt-1">
-          <button type="button" v-if="editingId" @click="deleteBook(editingId)" class="rounded-xl border border-[#eadbd6] px-4 py-3 text-sm text-[#a46e61]">刪除</button>
-          <button type="submit" class="flex-1 rounded-xl bg-[#59685d] py-3 text-sm font-medium text-white">{{editingId?'儲存修改':'加入書櫃'}}</button>
-        </div>
+      <form @submit.prevent="jumpToPage" class="flex items-center gap-2 text-[11px] text-[#858b80]">
+        <span>前往</span><input v-model="pageInput" type="number" min="1" :max="pageCount" inputmode="numeric" aria-label="輸入頁碼" class="soft-input"><span>/ {{pageCount}} 頁</span>
+        <button type="submit" class="border border-[#303830] px-3 py-2 text-[10px] text-[#303830] hover:bg-[#303830] hover:text-white transition">GO</button>
       </form>
-    </section>
-  </div>
+    </div>
+  </section>
 
-  <!-- 漫畫詳情 -->
-  <div v-if="detailBook" class="modal-backdrop fixed inset-0 z-30 flex items-end justify-center sm:items-center" @click.self="detailBook=null">
-    <section class="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-[#fbfaf7] p-5 safe-bottom sm:rounded-3xl">
-      <div class="flex items-start gap-4">
-        <div class="h-36 w-28 shrink-0 overflow-hidden rounded-xl bg-[#e7e8df]">
-          <img v-if="detailBook.cover" :src="detailBook.cover" class="h-full w-full object-cover" @error="$event.target.style.display='none'">
-          <div v-if="!detailBook.cover" class="flex h-full items-center justify-center text-3xl text-[#9ca99c]">✿</div>
-        </div>
-        <div class="min-w-0 flex-1">
-          <div class="flex justify-end"><button @click="detailBook=null" class="rounded-full bg-[#eeeee8] px-3 py-1 text-sm text-[#727b72]">✕</button></div>
-          <h2 class="mt-2 text-lg font-semibold leading-6">{{detailBook.title}}</h2>
-          <p class="mt-1 text-xs text-[#929990]">{{detailBook.author || '作者未填寫'}}</p>
-          <div class="mt-3 inline-flex rounded-full bg-[#e9ede6] px-3 py-1 text-xs text-[#627064]">{{detailBook.status}}</div>
-          <p class="mt-2 text-sm star">{{Number(detailBook.rating)>0 ? '★ '+Number(detailBook.rating).toFixed(1)+' / 5' : '尚未評分'}}</p>
+  <section id="archive-note" class="my-12 border-y border-[#dedfd7] py-7 sm:my-16 sm:py-9">
+    <div class="grid gap-5 sm:grid-cols-[1fr_2fr] sm:items-center">
+      <div><p class="eyebrow">A NOTE TO MYSELF</p><h2 class="display-title mt-2 text-3xl">故事讀完，<br>感受留下。</h2></div>
+      <div class="sm:border-l sm:border-[#dedfd7] sm:pl-8">
+        <p class="max-w-xl text-xs leading-7 text-[#777f74]">這裡收藏的不只是看過的漫畫，也包含喜歡的角色、劇情片段，以及某個瞬間留下的心情。每一部作品，都是一份私人閱讀紀錄。</p>
+        <div class="mt-4 flex flex-wrap gap-2">
+          <button @click="exportData" class="border border-[#303830] px-4 py-2.5 text-[11px] hover:bg-[#303830] hover:text-white transition">匯出資料備份</button>
+          <label class="cursor-pointer border border-[#dedfd7] px-4 py-2.5 text-[11px] hover:border-[#303830] transition">匯入備份<input type="file" accept="application/json" class="hidden" @change="importData"></label>
         </div>
       </div>
-      <div class="mt-5 space-y-4">
-        <div v-if="detailBook.url"><p class="mb-1 text-xs text-[#929990]">漫畫連結</p><a :href="safeUrl(detailBook.url)" target="_blank" rel="noopener" class="break-all text-sm text-[#657a68] underline">開啟漫畫頁面 ↗</a></div>
-        <div><p class="mb-2 text-xs text-[#929990]">漫畫心得</p><p v-if="detailBook.review" class="whitespace-pre-wrap text-sm leading-7 text-[#515b52]">{{detailBook.review}}</p><p v-else class="text-sm text-[#a5aaa2]">還沒有寫下心得。</p></div>
+    </div>
+  </section>
+</main>
+
+<!-- 新增／編輯作品 -->
+<transition name="fade">
+<div v-if="formOpen" class="modal-backdrop fixed inset-0 z-40 flex items-end justify-center p-0 sm:items-center sm:p-5" @click.self="formOpen=false">
+<section class="panel max-h-[94vh] w-full max-w-2xl overflow-y-auto p-5 safe-bottom sm:p-8">
+  <div class="mb-7 flex items-start justify-between border-b border-[#dedfd7] pb-4">
+    <div><p class="eyebrow">WORK DETAILS / EDITION</p><h2 class="display-title mt-2 text-3xl">{{editingId?'編輯作品':'新增作品'}}</h2></div>
+    <button @click="formOpen=false" class="border border-[#dedfd7] px-3 py-2 text-xs">✕</button>
+  </div>
+  <form @submit.prevent="saveBook" class="space-y-5">
+    <div class="grid gap-4 sm:grid-cols-2">
+      <label class="block sm:col-span-2"><span class="eyebrow mb-2 block">TITLE / 漫畫名稱 *</span><input v-model.trim="form.title" required placeholder="輸入漫畫名稱" class="field"></label>
+      <label class="block"><span class="eyebrow mb-2 block">ARTIST / 作者</span><input v-model.trim="form.author" placeholder="作者名稱" class="field"></label>
+      <label class="block"><span class="eyebrow mb-2 block">LINK / 漫畫連結</span><input v-model.trim="form.url" type="url" placeholder="https://..." class="field"></label>
+    </div>
+    <div class="grid gap-4 sm:grid-cols-[1fr_150px]">
+      <label class="block"><span class="eyebrow mb-2 block">COVER URL / 封面圖片網址</span><input v-model.trim="form.cover" type="url" placeholder="貼上封面圖片網址" class="field"></label>
+      <div><span class="eyebrow mb-2 block">UPLOAD / 上傳封面</span><input type="file" accept="image/*" @change="uploadCover" class="block w-full text-[10px] text-[#7b857b] file:mr-2 file:border-0 file:bg-[#e9ede6] file:px-3 file:py-3 file:text-[10px]"></div>
+    </div>
+    <div v-if="form.cover" class="flex items-start gap-3"><img :src="form.cover" alt="封面預覽" class="h-24 w-16 object-cover"><button type="button" @click="form.cover=''" class="border border-[#dedfd7] px-3 py-2 text-[10px]">移除封面</button></div>
+    <div class="grid gap-4 sm:grid-cols-2">
+      <label class="block"><span class="eyebrow mb-2 block">STATUS / 閱讀狀態</span><select v-model="form.status" class="field"><option>未閱讀</option><option>已閱讀</option><option>追更中</option></select></label>
+      <div><div class="mb-2 flex items-center justify-between"><span class="eyebrow">RATING / 推薦評分</span><span class="text-sm star">{{Number(form.rating).toFixed(1)}} / 5</span></div><input v-model.number="form.rating" type="range" min="0" max="5" step="0.5" class="w-full accent-[#71816f]"><div class="flex justify-between text-[10px] text-[#a0a69e]"><span>0</span><span>5</span></div></div>
+    </div>
+
+    <section class="border-y border-[#dedfd7] py-5">
+      <div class="flex items-center justify-between gap-3"><div><p class="eyebrow">TAGS / 標籤</p><p class="mt-1 text-xs text-[#858b80]">選擇已儲存的標籤，或建立新標籤。</p></div><span class="text-[10px] text-[#9a9f95]">{{form.tags.length}} SELECTED</span></div>
+      <div v-if="tagLibrary.length" class="mt-4 flex flex-wrap gap-2">
+        <button v-for="tag in tagLibrary" :key="tag" type="button" @click="toggleTag(tag)" :class="form.tags.includes(tag)?'selected':''" class="tag-chip">{{tag}}<span v-if="form.tags.includes(tag)">✓</span></button>
       </div>
-      <div class="mt-6 flex gap-2">
-        <button @click="editBook(detailBook)" class="flex-1 rounded-xl bg-[#59685d] py-3 text-sm font-medium text-white">編輯資料</button>
-        <button v-if="detailBook.url" @click="openUrl(detailBook.url)" class="rounded-xl border border-[#dfe2da] px-4 py-3 text-sm text-[#68756a]">前往閱讀</button>
+      <div class="mt-4 flex gap-2">
+        <input v-model.trim="tagInput" @keydown.enter.prevent="addTag" placeholder="新增標籤，例如：溫柔攻、暴躁受、ABO" class="field">
+        <button type="button" @click="addTag" class="shrink-0 bg-[#303830] px-4 text-xs text-white">新增</button>
+      </div>
+      <div class="mt-5 border-t border-dashed border-[#dedfd7] pt-4">
+        <div class="flex items-center justify-between"><p class="eyebrow">TAG LIBRARY / 標籤資料庫</p><span class="text-[10px] text-[#a0a69e]">可自行刪除</span></div>
+        <div v-if="tagLibrary.length" class="mt-3 flex flex-wrap gap-2">
+          <span v-for="tag in tagLibrary" :key="'manage-'+tag" class="inline-flex items-center gap-2 border border-[#dedfd7] bg-white px-2.5 py-1.5 text-[10px] text-[#626b60]">{{tag}}<button type="button" @click="removeTag(tag)" class="text-[#a77b6d]" :aria-label="'刪除標籤 '+tag">×</button></span>
+        </div>
+        <p v-else class="mt-3 text-xs text-[#a0a69e]">還沒有儲存的標籤。</p>
+        <p class="mt-3 text-[10px] leading-5 text-[#a0a69e]">刪除資料庫標籤時，也會從已套用該標籤的作品中移除。</p>
       </div>
     </section>
-  </div>
 
-  <footer class="fixed bottom-0 left-0 right-0 z-10 border-t border-[#e8e7e0] bg-[#f6f5f1]/95 px-4 py-2 text-center text-[10px] tracking-wider text-[#a0a69e] backdrop-blur safe-bottom">
-    MY BL BOOKSHELF · A LITTLE PLACE FOR STORIES
-  </footer>
+    <label class="block"><span class="eyebrow mb-2 block">REVIEW / 漫畫心得</span><textarea v-model.trim="form.review" rows="6" placeholder="記錄劇情、喜歡的角色、名場面，或讀完後的感想……" class="field resize-y leading-7"></textarea></label>
+    <div class="flex gap-2 pt-2">
+      <button v-if="editingId" type="button" @click="deleteBook(editingId)" class="border border-[#e6d6d0] px-4 py-3 text-xs text-[#a46e61]">刪除作品</button>
+      <button type="submit" class="flex-1 bg-[#303830] py-3 text-xs tracking-wider text-white hover:bg-[#536052] transition">{{editingId?'儲存修改':'加入典藏'}}</button>
+    </div>
+  </form>
+</section>
+</div>
+</transition>
+
+<!-- 作品詳情 -->
+<transition name="fade">
+<div v-if="detailBook" class="modal-backdrop fixed inset-0 z-30 flex items-end justify-center p-0 sm:items-center sm:p-5" @click.self="detailBook=null">
+<section class="panel max-h-[92vh] w-full max-w-2xl overflow-y-auto p-5 safe-bottom sm:p-8">
+  <div class="flex justify-end"><button @click="detailBook=null" class="border border-[#dedfd7] px-3 py-2 text-xs">✕</button></div>
+  <div class="grid gap-6 sm:grid-cols-[180px_1fr]">
+    <div class="cover-wrap aspect-[3/4] max-h-[260px]"><img v-if="detailBook.cover" :src="detailBook.cover" class="h-full w-full object-cover"><div v-else class="flex h-full items-center justify-center font-serif text-5xl text-[#a5ad9f]">✳</div></div>
+    <div class="flex flex-col justify-end">
+      <p class="eyebrow">COLLECTION ITEM</p><h2 class="display-title mt-3 text-4xl leading-tight">{{detailBook.title}}</h2>
+      <p class="mt-3 text-xs tracking-wide text-[#858b80]">{{detailBook.author||'作者未填寫'}}</p>
+      <div class="mt-5 flex flex-wrap items-center gap-2"><span class="border border-[#dedfd7] px-3 py-1.5 text-[10px]">{{detailBook.status}}</span><span class="text-xs star">{{Number(detailBook.rating)>0?'★ '+Number(detailBook.rating).toFixed(1)+' / 5':'尚未評分'}}</span></div>
+      <div v-if="detailBook.tags&&detailBook.tags.length" class="mt-4 flex flex-wrap gap-2"><span v-for="tag in detailBook.tags" :key="tag" class="tag-chip"># {{tag}}</span></div>
+      <a v-if="detailBook.url" :href="safeUrl(detailBook.url)" target="_blank" rel="noopener" class="mt-5 inline-block text-xs underline underline-offset-4">開啟漫畫頁面 ↗</a>
+    </div>
+  </div>
+  <div class="mt-8 border-t border-[#dedfd7] pt-6"><p class="eyebrow mb-3">PERSONAL REVIEW / 閱讀心得</p><p v-if="detailBook.review" class="whitespace-pre-wrap text-sm leading-8 text-[#50594f]">{{detailBook.review}}</p><p v-else class="text-xs text-[#a0a69e]">還沒有寫下心得。</p></div>
+  <div class="mt-7 flex gap-2"><button @click="editBook(detailBook)" class="flex-1 bg-[#303830] py-3 text-xs text-white">編輯作品資料</button><button v-if="detailBook.url" @click="openUrl(detailBook.url)" class="border border-[#dedfd7] px-4 py-3 text-xs">前往閱讀</button></div>
+</section>
+</div>
+</transition>
+
+<footer class="border-t border-[#dedfd7] py-7 text-center">
+  <p class="eyebrow">BL MANGA JOURNAL · BY CH</p><p class="mt-2 text-[10px] text-[#a0a69e]">A QUIET ARCHIVE OF STORIES & FEELINGS</p>
+</footer>
 </div>
 
 <script>
 const SEED = [{"id":"seed-001","title":"Mr. A's Farm","author":"NACHIOBOY","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-002","title":"HONEY BEAR","author":"Ruyoung, Nutty","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-003","title":"同族之戀","author":"Seumdo","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-004","title":"前列腺攻陷報告書","author":"TPT","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-005","title":"下落不明羅曼史","author":"toyu","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-006","title":"愛慾","author":"Majjip","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-007","title":"無痕之夜","author":"Oneulbom, Jaewoo","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-008","title":"為何只對我冷漠","author":"MALLINFLOWER, DALMEONG","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-009","title":"STAGE BEHIND","author":"GUNSU","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-010","title":"Sparkling Baby","author":"ZEC","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-011","title":"虐美人：外傳B","author":"Yeon-hui Woo, 李錦山","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-012","title":"恩寵之夜","author":"Kang Unnie, MissPM","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-013","title":"illusion","author":"LEO","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-014","title":"在你不經意間","author":"yeonnu","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-015","title":"Kiss Me, Liar 外傳","author":"ZIG, 工白","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-016","title":"如果不想看我發瘋，就為我生下小山貓！","author":"NINANO","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-017","title":"狗與鳥","author":"junggak, bakhasatang","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-018","title":"深秋入冬ABO","author":"桂","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-019","title":"一、二、三、四！","author":"Sando","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-020","title":"融冰曲線","author":"PIBI","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-021","title":"誤差探究領域","author":"SAJA, JINWOL, Mangobear","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-022","title":"虎虎相搏","author":"BAMSIK","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-023","title":"Clean Up百分百","author":"HOBAEN","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-024","title":"今晚溫柔點","author":"Jeonghyeon","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-025","title":"不是處男就該死","author":"三藏法師","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-026","title":"Sugar Trap","author":"Magoo, Hyun Jiha","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-027","title":"波濤之岸","author":"Geon-u","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-028","title":"親屬肝係證明書","author":"Soru","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-029","title":"八男七夜","author":"Beep-beep, Sulim","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-030","title":"雙重關係","author":"ChoiPanZo, JeongRyuJang","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-031","title":"On The Bit","author":"JIMSEUNG","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-032","title":"藏著無數秘密的XX","author":"ORYU","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-033","title":"套房裡的助教大人","author":"Jibung","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-034","title":"Sketch","author":"Dosak","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-035","title":"新婚夫妻特別招生","author":"Dokyung","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-036","title":"星期一的救贖","author":"wageul","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-037","title":"FlashLight","author":"YANGMA","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-038","title":"Accidental baby","author":"Luharang, Capri","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-039","title":"日昇之屋","author":"Jeong Seokchan","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-040","title":"傳聞中的怪傢伙們！","author":"Salty","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-041","title":"太陽與月亮的共生關係","author":"socksoo","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-042","title":"所以誰是下面那個？","author":"Lee Hyeon","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-043","title":"心誠祈願","author":"WooByun","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-044","title":"你讓我好羞恥♥","author":"ChyoPpyap","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-045","title":"脫軌的單戀","author":"soop2rang","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-046","title":"GOLDEN COMPLEX","author":"Dea Cheon Kim","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-047","title":"Cottage garden","author":"JIMSEUNG","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-048","title":"梨花綻放的愛戀","author":"wedge","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-049","title":"後面鄰居家的訪客","author":"Leemanse","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-050","title":"不要對我說謊","author":"Sondo","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-051","title":"如此討人喜愛的你","author":"Jang2do","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-052","title":"心之歸處","author":"Munzi, Yuuji, gonjee","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-053","title":"Kiss Me, Liar","author":"ZIG, 工白","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-054","title":"溶接：His Last Choice","author":"KIM DAVID, Geono","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-055","title":"獨家報導","author":"Nam Go","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-056","title":"第二道主菜","author":"Mangobear, Best Restaurant","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-057","title":"請讓我囚禁你","author":"Lae, pikku","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-058","title":"親密練習！","author":"JIMUN","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-059","title":"臨界點","author":"Jungyifum, Hyuk Chang-pil, Edipa","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-060","title":"HALF LINE","author":"Heemaeng, Mangobear","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-061","title":"Feel My Benefit","author":"Bammandeuk","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-062","title":"Let Me Suck In","author":"fresa pie","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-063","title":"骨頭與花瓣","author":"Miro","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-064","title":"流落街頭的吸血鬼","author":"Mohyo","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-065","title":"Mignon","author":"Bboungbbangkkyu","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-066","title":"36.5度的晚餐","author":"SUMA","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-067","title":"流星劃過的宇宙","author":"Cheongdam","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-068","title":"One plus Two","author":"milk","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-069","title":"老闆與常客","author":"TaaRO","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-070","title":"大風吹","author":"JAFA","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-071","title":"1995青春報告","author":"猛獸","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-072","title":"戀愛治癒劑","author":"JJIM","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-073","title":"Zero Centimeter","author":"Jeonghyeon","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-074","title":"棋子的世界","author":"EVY","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-075","title":"Unsleep","author":"hyeonoe","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-076","title":"近距離鄰居","author":"MunKkwa","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-077","title":"Full Book","author":"Keke","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-078","title":"Limited Run","author":"Eeej","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-079","title":"Honey Trouble","author":"MORAK","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-080","title":"DASH","author":"Skye, IJEN","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-081","title":"Dear.00","author":"Brothers Without A Tomorrow","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-082","title":"LOVE ALL PLAY","author":"三藏法師","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-083","title":"和兒時玩伴一起被囚禁了","author":"Stonehead(AKEO STUDIO), whoruu99","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-084","title":"敗類","author":"Brothers Without A Tomorrow","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-085","title":"Jinx","author":"Mingwa","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-086","title":"厄幕","author":"Muto, rodeung","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-087","title":"恥辱♥手機軟體","author":"fujoking","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-088","title":"Into the Rose Garden","author":"Winterbaum, GAZEL, MEG","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-089","title":"龍的新娘","author":"Guacamole","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-090","title":"Lucky Dice","author":"BBIBBI, suhyeon","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-091","title":"冤家","author":"0L, kie, Jin Jeong Hae","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-092","title":"香味的界線","author":"Lily","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-093","title":"電吉他跟領帶","author":"池熙明","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-094","title":"Desire Me If You Can","author":"ZIG, YP, Ondo","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-095","title":"不要欺負小狗！","author":"nono, Marine Code, STUDIO INUS","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-096","title":"我才不是Beta？","author":"Pisangu, Ne Ging","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-097","title":"模範債務人？","author":"Pisangu","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-098","title":"Kiss Me If You Can","author":"ZIG, GIHO, MANO","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-099","title":"抓狂疏導","author":"閻羅","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-100","title":"High School Salty Heart","author":"MOSCARETO, sue","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-101","title":"神結","author":"Goodmen, Monnyang","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-102","title":"Merry On the Rocks","author":"INGZIG, MOSCARETO","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-103","title":"我們就是這樣才不行","author":"MOSCARETO,Oh Doyeon","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-104","title":"CODENAME: ANASTASIA 代號: 安娜塔西亞","author":"Boyseason, Han","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-105","title":"Hit Me Hard","author":"Sojogeum, hongda, PALDU","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-106","title":"我的專屬主人","author":"HASEO, SEO BYEOL","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-107","title":"宗家絕脈者","author":"禪颱","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-108","title":"鬼夜曲","author":"ANANAS,C.R Jade","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-109","title":"倦感警報","author":"Cactus Thorn, 31k, Cheon O","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-110","title":"阿羅夏之花","author":"JANG RYANG, bamsot","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-111","title":"兄弟愛","author":"Matryo, Dallinkicha","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-112","title":"薔薇與香檳","author":"Ttung-gae,ZIG","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-113","title":"擁神之法","author":"Dagom","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-114","title":"星期六的主人","author":"Do.D, Seomonhwa","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-115","title":"受緋紅詛咒的騎士","author":"常綠樹","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-116","title":"否認入坑","author":"Ongsim","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-117","title":"信義誠信原則","author":"Eeej","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-118","title":"藏匿","author":"Boyseason, Han","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-119","title":"Ron Project","author":"Sambaek","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-120","title":"Omega奴隸馴服報告","author":"Majjip, Mangobear","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-121","title":"No Moral","author":"TEHANU,SHAMPOO","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-122","title":"Unnormal","author":"Haemil","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-123","title":"Flip Turn","author":"Baek Sang-eon","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-124","title":"朝鮮秘具工房","author":"songmi","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-125","title":"熔斷機制","author":"soozo, Mu San","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-126","title":"一日兼職","author":"Danbi","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-127","title":"只對我好","author":"aesthetics_of_dawn, Eobul, Roon","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-128","title":"兔子洞","author":"Sojogeum, SAENGGAM, Rincho","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-129","title":"鄰居是公會成員","author":"HoneyTrap, ANGELA, B_jak","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-130","title":"目光所及皆是你","author":"UPI","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-131","title":"BOSS BITCH BABY","author":"Dacto","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-132","title":"Ballboy Tactics","author":"Beep-beep, Ji Seung Hyun, Yajii","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-133","title":"白夜的花路","author":"Brothers Without A Tomorrow","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-134","title":"單戀相會","author":"esam","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-135","title":"疏導危機","author":"Sunsun, Chungnyun","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-136","title":"OFF TRACK","author":"Rho, Team Musosik","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-137","title":"B級嚮導","author":"NANGJUN,Ullallahullalla,WINSTON","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-138","title":"成神羅曼史","author":"Gimeoru","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-139","title":"白蓮綻放的溫度","author":"MOSCARETO, NamGungMun","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-140","title":"扭曲之魂","author":"Hyeu","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-141","title":"拂曉、雲朵、江水","author":"Ma jeung ji","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-142","title":"爸爸與我","author":"Bammandeuk","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-143","title":"CHECKMATE","author":"TAN","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-144","title":"邂逅","author":"2coin, Deulsum","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-145","title":"月光的咬痕","author":"CHADA","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-146","title":"也跟我交往吧","author":"CHADA","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-147","title":"定義關係","author":"Flona,CHADA","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-148","title":"燈下黑","author":"heonru","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-149","title":"Heat AND Run","author":"HONGSSONA","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-150","title":"非典型羅曼史","author":"Jeong Seokchan","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-151","title":"Instant Family","author":"ANANAS, KINGO","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-152","title":"Golden Pair","author":"Hyeol-Aek","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-153","title":"在那記憶的結尾","author":"studio malans, Oneulbom","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-154","title":"Happy Twogether","author":"W.NALPARI HUNTER","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-155","title":"冬日後的櫻花","author":"Bamwoo","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-156","title":"Play-room","author":"dodGe","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-157","title":"讓我來介紹我的經紀人","author":"Oneulbom, YEONBOB, kumoh","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-158","title":"惡友","author":"HKMI, Nichtigall","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-159","title":"Pietà","author":"DAONG","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-160","title":"未及綻放","author":"Danchoo","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-161","title":"另一個我","author":"samk, Juhan","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-162","title":"CASH OR CREDIT","author":"Goodmen","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-163","title":"KILL THE LIGHTS","author":"JANG RYANG, mync","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-164","title":"Senza Replica","author":"seoneedyou, ham, hayan","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-165","title":"菠菜花束","author":"TERRA","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-166","title":"紅線挑戰","author":"soop2rang","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-167","title":"偏離軌道跌進你心裡","author":"Han myeong","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-168","title":"雲龍風虎","author":"NAMHAE, SIWON","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-169","title":"勾引那個Alpha的方法","author":"kimnyeong","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-170","title":"危險契約","author":"Niji","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-171","title":"Prison Breakfast","author":"ziddo","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-172","title":"魂火","author":"Manta comics, toldju","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-173","title":"打掃就不必了","author":"Hara","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-174","title":"當殺手墜入愛河時","author":"eresemo","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-175","title":"濃於血的嚮導","author":"飛天","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-176","title":"跟蹤戀愛中","author":"kyungna","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-177","title":"R2R : Run to Red","author":"pyogo","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-178","title":"敞開你的心","author":"GAEHWA","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-179","title":"來自深淵","author":"Morphish,Eise,Jaeyoung","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-180","title":"近似嚮導","author":"Argon18, PiHing","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-181","title":"萬能哨兵的搖籃","author":"ACGU","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-182","title":"Blue Name Pressure","author":"teaxl","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-183","title":"水邊之夜","author":"euja","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-184","title":"傾盡所有的男人","author":"Bammandeuk","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-185","title":"撥動心弦！","author":"Daeng, Seokho","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-186","title":"淚染大地藍茫茫","author":"黃金期, sunui lee","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-187","title":"錯位的視線","author":"WAJE, ZZIN-BAM","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-188","title":"不准偷看我的心！","author":"Dagang","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-189","title":"隔壁鄰居直播中","author":"Albert,Yang EunJi","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-190","title":"Backlight","author":"GANGDDO","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-191","title":"閑吟吹葉","author":"WAJE, ZZIN-BAM","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-192","title":"TOY DADDY","author":"Hyobin","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-193","title":"模糊的邊緣","author":"EYZI","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-194","title":"BAD APPLE","author":"Hanse","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-195","title":"你是我命中注定的幸運","author":"HAHAE","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-196","title":"危險三人行","author":"Twonyang, Daram","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-197","title":"誤會的可能","author":"guji","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-198","title":"最完美的圖形","author":"In Ja Kwan","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-199","title":"迷戀於費洛蒙","author":"SUSU, SAMPAL, halloween","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-200","title":"BJ Alex","author":"Mingwa","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-201","title":"溫柔的執著","author":"Yoo Seonghwa, Ko Younghee, Lee Hyeon","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-202","title":"ARTS MANZ","author":"Lee Gpiee","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-203","title":"正是我厭惡的類型","author":"POONG5","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-204","title":"Un-holy Night","author":"GANGDDO,kie","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-205","title":"青春禮讚","author":"POONG5","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-206","title":"BLIND PLAY","author":"YD, LIke","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-207","title":"Romance not Romantic","author":"damjang, Gimmilga, Sang Doo","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-208","title":"公私請分明！","author":"Hodot","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-209","title":"Aporia","author":"禪颱","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-210","title":"虎穴","author":"huung, Dam-rain","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-211","title":"這裡房租怎麼這麼便宜？","author":"NANGJUN, Palace Kouzaki, Doojja","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-212","title":"狗毛羅曼史","author":"kotta","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-213","title":"NOT BAD","author":"kimkin, Eunoh","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-214","title":"無故侵愛","author":"Mu Jing","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-215","title":"即使不愛我","author":"PANDO","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-216","title":"給我一場戲劇之戀","author":"chaegu","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-217","title":"好事成雙","author":"Ko Woon","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-218","title":"甜蜜的戀愛合作","author":"LOVE, momen, 愼世抲, blind rabbit","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-219","title":"立場怎麼換了？","author":"larkspur","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-220","title":"DEAR. DOOR","author":"Pluto","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-221","title":"別動，給我站住！","author":"Solanine,SooHyeol,HYANGSEOL","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-222","title":"Mad Place","author":"Junah","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-223","title":"Placebo","author":"cuke soap","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-224","title":"誅殺關係","author":"JEA","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-225","title":"無根之樹","author":"LAPO","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-226","title":"第8次失敗的戀愛","author":"Sondo","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-227","title":"彩虹甜甜圈","author":"Yogooroong, suri","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-228","title":"京城男子之詞","author":"Junah","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-229","title":"單向羅曼史","author":"TESIK","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-230","title":"你被逮捕了","author":"ZENGA","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-231","title":"部長，您辛苦了。","author":"SOKKONG","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-232","title":"END IT","author":"sunsshine, juhong","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-233","title":"無法觸及的大公","author":"beljo","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-234","title":"標準愛戀","author":"nockhee","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-235","title":"肛門外科匿名留言版","author":"seuing, songmool, smile candy bar","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-236","title":"UP&DOWN","author":"JIHA","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-237","title":"公共財爸爸","author":"SOKKONG","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-238","title":"不可以隨便附身","author":"Yeohun","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-239","title":"Salty Lust","author":"Beep-beep, Tropicalarmpit, Limunchi","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-240","title":"Fancy mate","author":"imji, godsu","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-241","title":"易感期算什麼！","author":"meteo, Gongzo","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-242","title":"黑髮野獸的愛戀","author":"soop2rang, MUJ0","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-243","title":"1to10","author":"NOD","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-244","title":"欲救武林聯盟，必奪天魔純真","author":"MissPM, 2ho","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-245","title":"Love me better than","author":"Multee","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-246","title":"落花池","author":"KongHam","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-247","title":"混搭期間","author":"Sooyo","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-248","title":"S.O.S","author":"URANUS STUDIO, SANGDAN","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-249","title":"F to F","author":"Homel1ss","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-250","title":"Hellen","author":"Do.D","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-251","title":"寵物","author":"Deulsum","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-252","title":"停柟","author":"C.R Jade","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-253","title":"LITTLE BIT PSYCHO","author":"JAGAL","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-254","title":"命運這東西，請不要相信","author":"DASIC","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-255","title":"Behind the Scandal","author":"chilgu","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-256","title":"訓虎之鈴","author":"COM","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-257","title":"LOVE OR HATE","author":"Youngha,bakdam","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-258","title":"仿金","author":"idaw,Ichae","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-259","title":"窗外的窗","author":"Lee Aru","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-260","title":"Driver's high","author":"pyogo","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-261","title":"12月","author":"samk,meriG","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-262","title":"偷偷接近你","author":"OHNORU","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-263","title":"少爺 X 秘書","author":"INGZIG","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-264","title":"居心叵測的上司","author":"Majjip","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-265","title":"來共享弟夫吧","author":"Hongwa, Bammandeuk","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-266","title":"不悅的美學","author":"ss","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-267","title":"夏夜羅賓","author":"toyu","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-268","title":"一間套房就夠了","author":"Baekgong","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-269","title":"覆血難收","author":"wageul","status":"未閱讀","rating":0,"url":"","cover":"","review":""},{"id":"seed-270","title":"無法退回的Alpha","author":"Oh Doyeon","status":"未閱讀","rating":0,"url":"","cover":"","review":""}];
-const { createApp } = Vue;
+const {createApp}=Vue;
 createApp({
-  data() {
-    const key = 'my-bl-bookshelf-vue-v1';
-    let initial = SEED;
-    try {
-      const saved = localStorage.getItem(key);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) initial = parsed;
-      }
-    } catch(e) {}
-    return {
-      storageKey:key, books:initial, query:'', activeStatus:'全部', sortBy:'title',
-      statusOptions:['全部','未閱讀','已閱讀','追更中'],
-      formOpen:false, editingId:null, detailBook:null,
-      form:{title:'',author:'',url:'',cover:'',status:'未閱讀',rating:0,review:''}
-    };
-  },
-  computed:{
-    filteredBooks(){
-      const q=this.query.toLocaleLowerCase();
-      let list=this.books.filter(b=>
-        (this.activeStatus==='全部'||b.status===this.activeStatus) &&
-        (!q || `${b.title||''} ${b.author||''}`.toLocaleLowerCase().includes(q))
-      );
-      if(this.sortBy==='rating') list.sort((a,b)=>(b.rating||0)-(a.rating||0)||a.title.localeCompare(b.title,'zh-Hant'));
-      else if(this.sortBy==='newest') list.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
-      else list.sort((a,b)=>a.title.localeCompare(b.title,'zh-Hant'));
-      return list;
+data(){
+ const key='my-bl-bookshelf-vue-v1';
+ let initial=SEED;
+ try{const saved=localStorage.getItem(key);if(saved){const parsed=JSON.parse(saved);if(Array.isArray(parsed))initial=parsed;}}catch(e){}
+ const tagKey='my-bl-bookshelf-tags-v1';
+ let savedTags=[];
+ try{const parsed=JSON.parse(localStorage.getItem(tagKey)||'[]');if(Array.isArray(parsed))savedTags=parsed;}catch(e){}
+ const defaults=['溫柔攻','暴躁受','ABO'];
+ const fromBooks=initial.flatMap(b=>Array.isArray(b.tags)?b.tags:[]);
+ return{
+  storageKey:key,tagStorageKey:tagKey,
+  books:initial.map(b=>({...b,tags:Array.isArray(b.tags)?b.tags:[]})),
+  tagLibrary:[...new Set([...defaults,...savedTags,...fromBooks])],
+  query:'',activeStatus:'全部',sortBy:'title',ratingFilter:'all',
+  currentPage:1,pageInput:'1',pageSize:20,
+  statusOptions:['全部','未閱讀','已閱讀','追更中'],
+  formOpen:false,editingId:null,detailBook:null,tagInput:'',
+  form:{title:'',author:'',url:'',cover:'',status:'未閱讀',rating:0,review:'',tags:[]}
+ };
+},
+computed:{
+ filteredBooks(){
+  const q=this.query.toLocaleLowerCase();
+  let list=this.books.filter(b=>
+   (this.activeStatus==='全部'||b.status===this.activeStatus)&&
+   (!q||`${b.title||''} ${b.author||''} ${(b.tags||[]).join(' ')}`.toLocaleLowerCase().includes(q))&&
+   (this.ratingFilter==='all'||
+    (this.ratingFilter==='unrated'?Number(b.rating||0)===0:Number(b.rating||0)>=Number(this.ratingFilter)))
+  );
+  if(this.sortBy==='rating')list.sort((a,b)=>(b.rating||0)-(a.rating||0)||a.title.localeCompare(b.title,'zh-Hant'));
+  else if(this.sortBy==='newest')list.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  else list.sort((a,b)=>a.title.localeCompare(b.title,'zh-Hant'));
+  return list;
+ },
+ pageCount(){return Math.max(1,Math.ceil(this.filteredBooks.length/this.pageSize));},
+ paginatedBooks(){const start=(this.currentPage-1)*this.pageSize;return this.filteredBooks.slice(start,start+this.pageSize);},
+ visiblePages(){
+  const total=this.pageCount,cur=this.currentPage;
+  if(total<=5)return Array.from({length:total},(_,i)=>i+1);
+  let pages=new Set([1,total,cur,cur-1,cur+1]);
+  return [...pages].filter(p=>p>=1&&p<=total).sort((a,b)=>a-b).reduce((out,p,i,arr)=>{
+   if(i&&p-arr[i-1]>1)out.push('…');out.push(p);return out;
+  },[]);
+ }
+},
+methods:{
+ goToPage(page){const n=Math.min(Math.max(1,Number(page)||1),this.pageCount);this.currentPage=n;this.pageInput=String(n);},
+ jumpToPage(){if(this.pageInput.trim()==='')return;this.goToPage(parseInt(this.pageInput,10));},
+ uploadCover(event){
+  const file=event.target.files&&event.target.files[0];if(!file)return;
+  if(!file.type.startsWith('image/')){alert('請選擇圖片檔案。');event.target.value='';return;}
+  const reader=new FileReader();
+  reader.onload=()=>{const img=new Image();img.onload=()=>{
+   const maxSide=900,scale=Math.min(1,maxSide/Math.max(img.width,img.height));
+   const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
+   const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
+   this.form.cover=canvas.toDataURL('image/jpeg',.82);event.target.value='';
+  };img.onerror=()=>{alert('圖片讀取失敗，請換一張圖片再試。');event.target.value='';};img.src=reader.result;};
+  reader.onerror=()=>{alert('圖片讀取失敗，請再試一次。');event.target.value='';};reader.readAsDataURL(file);
+ },
+ persist(){localStorage.setItem(this.storageKey,JSON.stringify(this.books));localStorage.setItem(this.tagStorageKey,JSON.stringify(this.tagLibrary));},
+ countStatus(s){return this.books.filter(b=>b.status===s).length;},
+ openAdd(){this.editingId=null;this.tagInput='';this.form={title:'',author:'',url:'',cover:'',status:'未閱讀',rating:0,review:'',tags:[]};this.formOpen=true;},
+ addTag(){
+  const tag=this.tagInput.trim();if(!tag)return;
+  if(!this.tagLibrary.includes(tag))this.tagLibrary.push(tag);
+  if(!this.form.tags.includes(tag))this.form.tags.push(tag);
+  this.tagInput='';this.persist();
+ },
+ toggleTag(tag){const i=this.form.tags.indexOf(tag);if(i>=0)this.form.tags.splice(i,1);else this.form.tags.push(tag);},
+ removeTag(tag){
+  if(!confirm(`確定刪除「${tag}」標籤？此標籤也會從已套用的作品移除。`))return;
+  this.tagLibrary=this.tagLibrary.filter(t=>t!==tag);
+  this.form.tags=this.form.tags.filter(t=>t!==tag);
+  this.books.forEach(b=>{b.tags=(b.tags||[]).filter(t=>t!==tag);});
+  this.persist();
+ },
+ saveBook(){
+  if(!this.form.title.trim())return;
+  const clean={...this.form,tags:[...new Set(this.form.tags||[])]};
+  if(this.editingId){const i=this.books.findIndex(b=>b.id===this.editingId);if(i>-1)this.books[i]={...this.books[i],...clean};}
+  else this.books.push({id:'book-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),...clean,createdAt:Date.now()});
+  this.persist();this.formOpen=false;this.detailBook=null;
+ },
+ openDetail(book){this.detailBook=book;},
+ editBook(book){
+  this.editingId=book.id;this.tagInput='';
+  this.form={title:book.title||'',author:book.author||'',url:book.url||'',cover:book.cover||'',status:book.status||'未閱讀',rating:Number(book.rating)||0,review:book.review||'',tags:Array.isArray(book.tags)?[...book.tags]:[]};
+  this.detailBook=null;this.formOpen=true;
+ },
+ deleteBook(id){if(!confirm('確定要刪除這部作品及其心得嗎？'))return;this.books=this.books.filter(b=>b.id!==id);this.persist();this.formOpen=false;this.detailBook=null;},
+ safeUrl(url){try{const u=new URL(url);return ['http:','https:'].includes(u.protocol)?u.href:'#';}catch(e){return '#';}},
+ openUrl(url){const u=this.safeUrl(url);if(u!=='#')window.open(u,'_blank','noopener');},
+ exportData(){
+  const blob=new Blob([JSON.stringify({version:2,books:this.books,tags:this.tagLibrary},null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='BL漫畫心得_by_CH_備份.json';a.click();URL.revokeObjectURL(a.href);
+ },
+ importData(event){
+  const file=event.target.files?.[0];if(!file)return;
+  const reader=new FileReader();reader.onload=()=>{
+   try{
+    const raw=JSON.parse(reader.result),data=Array.isArray(raw)?raw:raw.books;
+    if(!Array.isArray(data))throw new Error();
+    if(confirm('匯入備份會取代目前作品資料，確定繼續嗎？')){
+     this.books=data.map((b,i)=>({id:b.id||'import-'+i,title:b.title||'未命名',author:b.author||'',status:['已閱讀','未閱讀','追更中'].includes(b.status)?b.status:'未閱讀',rating:Number(b.rating)||0,url:b.url||'',cover:b.cover||'',review:b.review||'',tags:Array.isArray(b.tags)?b.tags:[],createdAt:b.createdAt||0}));
+     if(!Array.isArray(raw)&&Array.isArray(raw.tags))this.tagLibrary=[...new Set(raw.tags)];
+     else this.tagLibrary=[...new Set([...this.tagLibrary,...this.books.flatMap(b=>b.tags)])];
+     this.persist();alert('備份匯入完成！');
     }
-  },
-  methods:{
-    persist(){ localStorage.setItem(this.storageKey,JSON.stringify(this.books)); },
-    countStatus(s){return this.books.filter(b=>b.status===s).length;},
-    openAdd(){
-      this.editingId=null;
-      this.form={title:'',author:'',url:'',cover:'',status:'未閱讀',rating:0,review:''};
-      this.formOpen=true;
-    },
-    saveBook(){
-      if(!this.form.title.trim()) return;
-      if(this.editingId){
-        const i=this.books.findIndex(b=>b.id===this.editingId);
-        if(i>-1) this.books[i]={...this.books[i],...this.form};
-      }else{
-        this.books.push({id:'book-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),...this.form,createdAt:Date.now()});
-      }
-      this.persist(); this.formOpen=false; this.detailBook=null;
-    },
-    openDetail(book){this.detailBook=book;},
-    editBook(book){
-      this.editingId=book.id;
-      this.form={title:book.title||'',author:book.author||'',url:book.url||'',cover:book.cover||'',status:book.status||'未閱讀',rating:book.rating||0,review:book.review||''};
-      this.detailBook=null; this.formOpen=true;
-    },
-    deleteBook(id){
-      if(!confirm('確定要刪除這本漫畫及其心得嗎？')) return;
-      this.books=this.books.filter(b=>b.id!==id);
-      this.persist(); this.formOpen=false; this.detailBook=null;
-    },
-    safeUrl(url){
-      try { const u=new URL(url); return ['http:','https:'].includes(u.protocol)?u.href:'#'; } catch(e){return '#';}
-    },
-    openUrl(url){const u=this.safeUrl(url);if(u!=='#')window.open(u,'_blank','noopener');},
-    exportData(){
-      const blob=new Blob([JSON.stringify(this.books,null,2)],{type:'application/json'});
-      const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='我的BL書櫃備份.json';a.click();URL.revokeObjectURL(a.href);
-    },
-    importData(event){
-      const file=event.target.files?.[0];if(!file)return;
-      const reader=new FileReader();
-      reader.onload=()=>{
-        try{
-          const data=JSON.parse(reader.result);
-          if(!Array.isArray(data)) throw new Error();
-          if(confirm('匯入備份會取代目前書櫃，確定繼續嗎？')){
-            this.books=data.map((b,i)=>({id:b.id||'import-'+i,title:b.title||'未命名',author:b.author||'',status:['已閱讀','未閱讀','追更中'].includes(b.status)?b.status:'未閱讀',rating:Number(b.rating)||0,url:b.url||'',cover:b.cover||'',review:b.review||''}));
-            this.persist();alert('備份匯入完成！');
-          }
-        }catch(e){alert('檔案格式不正確，請選擇本書櫃匯出的 JSON 備份。');}
-        event.target.value='';
-      };
-      reader.readAsText(file);
-    }
-  },
-  watch:{books:{deep:true,handler(){this.persist();}}}
+   }catch(e){alert('檔案格式不正確，請選擇本書櫃匯出的 JSON 備份。');}
+   event.target.value='';
+  };reader.readAsText(file);
+ }
+},
+watch:{
+ books:{deep:true,handler(){this.persist();}},
+ tagLibrary:{deep:true,handler(){localStorage.setItem(this.tagStorageKey,JSON.stringify(this.tagLibrary));}},
+ query(){this.currentPage=1;this.pageInput='1';},
+ activeStatus(){this.currentPage=1;this.pageInput='1';},
+ sortBy(){this.currentPage=1;this.pageInput='1';},
+ ratingFilter(){this.currentPage=1;this.pageInput='1';},
+ pageCount(){if(this.currentPage>this.pageCount)this.goToPage(this.pageCount);}
+}
 }).mount('#app');
 </script>
 </body>
