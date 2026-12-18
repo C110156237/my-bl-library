@@ -66,11 +66,29 @@
         );
 
         document.getElementById('result').textContent =
-          'Google 登入成功！\n\n' +
+          'Google 登入成功！\n' +
           '帳號：' + claims.email + '\n' +
-          'Email 已驗證：' + claims.email_verified + '\n\n' +
-          '已取得登入憑證。\n' +
-          '下一步將測試 Apps Script 管理者驗證。';
+          '正在驗證管理者權限……';
+        
+        fetch('請貼上你的Apps Script網頁應用程式網址', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'text/plain;charset=utf-8'
+          },
+          body: JSON.stringify({
+            action: 'verifyAdmin',
+            idToken: response.credential
+          })
+        })
+        .then(res => res.json())
+        .then(data => {
+          document.getElementById('result').textContent =
+            JSON.stringify(data, null, 2);
+        })
+        .catch(error => {
+          document.getElementById('result').textContent =
+            '連線失敗：' + error.message;
+        });
       } catch (error) {
         document.getElementById('result').textContent =
           '讀取登入資訊失敗：' + error.message;
