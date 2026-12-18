@@ -120,6 +120,18 @@ button{cursor:pointer}
       <div class="flex items-center gap-2 text-[11px] text-[#858b80]"><span>每頁</span><span class="text-[#343c34]">20</span><span>部作品</span></div>
     </div>
 
+    <div v-if="filteredBooks.length" class="flex items-center justify-between border-b border-[#dedfd7] pb-3">
+      <div class="flex items-center gap-1">
+        <button class="page-btn" @click="goToPage(currentPage-1)" :disabled="currentPage===1">‹</button>
+        <template v-for="page in visiblePages" :key="'top-p-'+page">
+          <span v-if="page==='…'" class="px-1 text-xs text-[#a0a69e]">…</span>
+          <button v-else @click="goToPage(page)" :class="page===currentPage?'active':''" class="page-btn">{{page}}</button>
+        </template>
+        <button class="page-btn" @click="goToPage(currentPage+1)" :disabled="currentPage===pageCount">›</button>
+      </div>
+      <span class="text-[10px] text-[#858b80]">第 {{currentPage}} / {{pageCount}} 頁</span>
+    </div>
+
     <div v-if="filteredBooks.length" class="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-6 sm:gap-y-10 lg:grid-cols-4 xl:grid-cols-5">
       <article v-for="(book,index) in paginatedBooks" :key="book.id" @click="openDetail(book)" class="book-card cursor-pointer" :style="{animationDelay:(index%20)*28+'ms'}">
         <div class="cover-wrap aspect-[3/4]">
@@ -149,7 +161,10 @@ button{cursor:pointer}
     <div v-if="filteredBooks.length" class="flex flex-wrap items-center justify-between gap-3 border-t border-[#dedfd7] py-5">
       <div class="flex items-center gap-1">
         <button class="page-btn" @click="goToPage(currentPage-1)" :disabled="currentPage===1">‹</button>
-        <button v-for="page in visiblePages" :key="'p-'+page" @click="goToPage(page)" :class="page===currentPage?'active':''" class="page-btn">{{page}}</button>
+        <template v-for="page in visiblePages" :key="'p-'+page">
+          <span v-if="page==='…'" class="px-1 text-xs text-[#a0a69e]">…</span>
+          <button v-else @click="goToPage(page)" :class="page===currentPage?'active':''" class="page-btn">{{page}}</button>
+        </template>
         <button class="page-btn" @click="goToPage(currentPage+1)" :disabled="currentPage===pageCount">›</button>
       </div>
       <form @submit.prevent="jumpToPage" class="flex items-center gap-2 text-[11px] text-[#858b80]">
@@ -232,7 +247,7 @@ button{cursor:pointer}
 <section class="panel max-h-[92vh] w-full max-w-2xl overflow-y-auto p-5 safe-bottom sm:p-8">
   <div class="flex justify-end"><button @click="detailBook=null" class="border border-[#dedfd7] px-3 py-2 text-xs">✕</button></div>
   <div class="grid gap-6 sm:grid-cols-[180px_1fr]">
-    <div class="cover-wrap aspect-[3/4] max-h-[260px]"><img v-if="detailBook.cover" :src="detailBook.cover" class="h-full w-full object-cover"><div v-else class="flex h-full items-center justify-center font-serif text-5xl text-[#a5ad9f]">✳</div></div>
+    <div class="cover-wrap aspect-[3/4] max-h-[260px]"><img v-if="detailBook.cover && !detailBook.coverError" :src="detailBook.cover" :alt="detailBook.title" class="h-full w-full object-cover" @error="detailBook.coverError=true"><div v-else class="flex h-full flex-col items-center justify-center text-center font-serif text-5xl text-[#a5ad9f]">✳<span class="mt-3 font-sans text-xs text-[#92998d]">尚無封面</span></div></div>
     <div class="flex flex-col justify-end">
       <p class="eyebrow">作品資料</p><h2 class="display-title mt-3 text-4xl leading-tight">{{detailBook.title}}</h2>
       <p class="mt-3 text-xs tracking-wide text-[#858b80]">{{detailBook.author||'作者未填寫'}}</p>
@@ -287,32 +302,40 @@ methods:{
   const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.error||'雲端儲存失敗');return result;
  },
  comicToCloud(book){return{id:book.id,title:book.title||'',author:book.author||'',coverFileId:book.coverFileId||'',coverUrl:book.cover||'',manhwaUrl:book.url||'',status:book.status||'未閱讀',rating:Number(book.rating)||0,tags:Array.isArray(book.tags)?book.tags:[],review:book.review||'',createdAt:book.createdAt||Date.now(),updatedAt:Date.now()};},
- displayCoverUrl(url){
-  if(!url)return '';
-  try{
-   const parsed=new URL(url);
-   if(parsed.hostname==='drive.google.com'){
-    const id=parsed.searchParams.get('id')||((parsed.pathname.match(/\/d\/([^/]+)/)||[])[1]);
-    if(id)return `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w1000`;
-   }
-  }catch(e){}
-  return url;
- },
- cloudToComic(book){return{id:String(book.id),title:book.title||'',author:book.author||'',cover:this.displayCoverUrl(book.coverUrl||''),coverFileId:book.coverFileId||'',url:book.manhwaUrl||'',status:['已閱讀','未閱讀','追更中'].includes(book.status)?book.status:'未閱讀',rating:Number(book.rating)||0,tags:Array.isArray(book.tags)?book.tags:[],review:book.review||'',createdAt:book.createdAt||0,updatedAt:book.updatedAt||0};},
- async loadCloudData(){
+   displayCoverUrl(url,fileId){
+   const id=String(fileId||'').trim();
+   if(id)return `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w1000`;
+   if(!url)return '';
+   try{
+    const parsed=new URL(url);
+    const driveId=parsed.searchParams.get('id')||((parsed.pathname.match(/\/(?:file\/)?d\/([^/]+)/)||[])[1]);
+    if((parsed.hostname==='drive.google.com'||parsed.hostname.endsWith('.googleusercontent.com'))&&driveId)
+     return `https://drive.google.com/thumbnail?id=${encodeURIComponent(driveId)}&sz=w1000`;
+   }catch(e){}
+   return url;
+  },
+  cloudToComic(book){const fileId=book.coverFileId||'';return{id:String(book.id),title:book.title||'',author:book.author||'',cover:this.displayCoverUrl(book.coverUrl||'',fileId),coverFileId:fileId,url:book.manhwaUrl||'',status:['已閱讀','未閱讀','追更中'].includes(book.status)?book.status:'未閱讀',rating:Number(book.rating)||0,tags:Array.isArray(book.tags)?book.tags:[],review:book.review||'',createdAt:book.createdAt||0,updatedAt:book.updatedAt||0};},
+async loadCloudData(){
   this.loading=true;this.notice='正在從雲端讀取漫畫資料…';
   try{const response=await fetch(API_URL+'?action=bootstrap',{cache:'no-store'});const data=await response.json();if(!response.ok||!data.ok)throw new Error(data.error||'讀取雲端資料失敗');
    this.books=(data.comics||[]).map(b=>this.cloudToComic(b));this.tagRecords=data.tags||[];this.tagLibrary=[...new Set(this.tagRecords.map(t=>t.name).filter(Boolean))];
    this.notice=`雲端同步完成｜${this.books.length} 部漫畫`;
   }catch(error){this.notice='雲端讀取失敗：'+error.message;alert(this.notice);}finally{this.loading=false;}
  },
- initGoogle(){if(!window.google?.accounts?.id)return;google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:this.handleGoogleCredential,auto_select:false});const target=document.getElementById('googleSignInButton');if(target){target.innerHTML='';google.accounts.id.renderButton(target,{type:'standard',theme:'outline',size:'medium',text:'signin_with',shape:'rectangular',locale:'zh_TW'});}},
- async handleGoogleCredential(response){
-  try{const result=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'verifyAdmin',idToken:response.credential})});const data=await result.json();if(!data.ok||!data.verified)throw new Error(data.error||'此帳號沒有管理權限');this.idToken=response.credential;this.isAdmin=true;this.notice='管理者登入成功，現在可以編輯雲端資料。';}
-  catch(error){this.idToken='';this.isAdmin=false;this.notice='登入未授權：'+error.message;alert(this.notice);}
- },
- signOut(){this.idToken='';this.isAdmin=false;if(window.google?.accounts?.id)google.accounts.id.disableAutoSelect();this.notice='已登出管理帳號，目前為公開瀏覽模式。';this.$nextTick(()=>this.initGoogle());},
- goToPage(page){const n=Math.min(Math.max(1,Number(page)||1),this.pageCount);this.currentPage=n;this.pageInput=String(n);},
+   initGoogle(){if(!window.google?.accounts?.id)return;google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:this.handleGoogleCredential,auto_select:false});const target=document.getElementById('googleSignInButton');if(target&&!this.isAdmin){target.innerHTML='';google.accounts.id.renderButton(target,{type:'standard',theme:'outline',size:'medium',text:'signin_with',shape:'rectangular',locale:'zh_TW'});}},
+  async verifyAdminToken(token){const response=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'verifyAdmin',idToken:token})});const data=await response.json();if(!response.ok||!data.ok||!data.verified)throw new Error(data.error||'此帳號沒有管理權限');return data;},
+  async handleGoogleCredential(response){
+   try{await this.verifyAdminToken(response.credential);this.idToken=response.credential;sessionStorage.setItem('blJournalIdToken',response.credential);this.isAdmin=true;this.notice='管理者登入成功，現在可以編輯雲端資料。';}
+   catch(error){this.idToken='';sessionStorage.removeItem('blJournalIdToken');this.isAdmin=false;this.notice='登入未授權：'+error.message;alert(this.notice);}
+  },
+  async restoreAdminSession(){
+   const token=sessionStorage.getItem('blJournalIdToken');
+   if(token){try{await this.verifyAdminToken(token);this.idToken=token;this.isAdmin=true;this.notice='已恢復管理者登入狀態。';}catch(error){sessionStorage.removeItem('blJournalIdToken');this.idToken='';this.isAdmin=false;this.notice='登入憑證已失效，請重新登入。';}}
+   await this.loadCloudData();
+   let attempts=0;const renderButton=()=>{if(window.google?.accounts?.id){this.initGoogle();return;}if(attempts++<20)setTimeout(renderButton,250);};renderButton();
+  },
+  signOut(){this.idToken='';this.isAdmin=false;sessionStorage.removeItem('blJournalIdToken');if(window.google?.accounts?.id)google.accounts.id.disableAutoSelect();this.notice='已登出管理帳號，目前為公開瀏覽模式。';this.$nextTick(()=>this.initGoogle());},
+goToPage(page){const n=Math.min(Math.max(1,Number(page)||1),this.pageCount);this.currentPage=n;this.pageInput=String(n);},
  jumpToPage(){if(this.pageInput.trim()==='')return;this.goToPage(parseInt(this.pageInput,10));},
  async uploadCover(event){
   const file=event.target.files&&event.target.files[0];if(!file)return;if(!this.isAdmin){alert('請先登入管理者帳號。');event.target.value='';return;}if(!file.type.startsWith('image/')){alert('請選擇圖片檔案。');event.target.value='';return;}
