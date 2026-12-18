@@ -1,0 +1,81 @@
+
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BL 漫畫心得｜Google 登入測試</title>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 520px;
+      margin: 60px auto;
+      padding: 24px;
+      color: #333;
+      background: #f8f8f6;
+    }
+    main {
+      background: white;
+      padding: 28px;
+      border-radius: 16px;
+    }
+    #result {
+      margin-top: 24px;
+      padding: 16px;
+      background: #f1f1ed;
+      border-radius: 10px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h2>BL 漫畫心得</h2>
+    <p>Google 管理者登入測試</p>
+
+    <div id="g_id_onload"
+      data-client_id="287146533567-tv309kdn13tsin5k752rg8oor49joi67.apps.googleusercontent.com"
+      data-callback="handleCredential"
+      data-auto_prompt="false">
+    </div>
+
+    <div class="g_id_signin"
+      data-type="standard"
+      data-size="large"
+      data-theme="outline"
+      data-text="signin_with"
+      data-shape="rectangular">
+    </div>
+
+    <div id="result">等待 Google 登入……</div>
+  </main>
+
+  <script>
+    function handleCredential(response) {
+      try {
+        const payload = response.credential.split('.')[1];
+        const base64 = payload.replace(/-/g, '+').replace(/_/g, '/');
+        const claims = JSON.parse(
+          decodeURIComponent(
+            atob(base64).split('').map(c =>
+              '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)
+            ).join('')
+          )
+        );
+
+        document.getElementById('result').textContent =
+          'Google 登入成功！\n\n' +
+          '帳號：' + claims.email + '\n' +
+          'Email 已驗證：' + claims.email_verified + '\n\n' +
+          '已取得登入憑證。\n' +
+          '下一步將測試 Apps Script 管理者驗證。';
+      } catch (error) {
+        document.getElementById('result').textContent =
+          '讀取登入資訊失敗：' + error.message;
+      }
+    }
+  </script>
+</body>
+</html>
