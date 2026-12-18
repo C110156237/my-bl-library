@@ -1,0 +1,34 @@
+
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BL 漫畫｜雲端資料測試</title>
+</head>
+<body>
+  <h2>BL 漫畫心得｜Google Sheets 讀取測試</h2>
+  <p id="result">正在讀取雲端資料……</p>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwI9DTw74rbTAZNPX8vK0QjxRhsrtpbNrviIscW593w7E7Wqe7CT_OHyo64miE9mpFNBg/exec';
+
+    fetch(API_URL + '?action=bootstrap')
+      .then(response => response.json())
+      .then(data => {
+        if (!data.ok) throw new Error('API 回傳失敗');
+
+        document.getElementById('result').textContent =
+          '讀取成功！\n' +
+          '漫畫數量：' + data.comics.length + '\n' +
+          '標籤數量：' + data.tags.length + '\n\n' +
+          '第一部：' + data.comics[0].title + '\n' +
+          '最後一部：' + data.comics[data.comics.length - 1].title;
+      })
+      .catch(error => {
+        document.getElementById('result').textContent =
+          '讀取失敗：' + error.message;
+      });
+  </script>
+</body>
+</html>
