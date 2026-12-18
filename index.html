@@ -123,7 +123,7 @@ button{cursor:pointer}
     <div v-if="filteredBooks.length" class="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-6 sm:gap-y-10 lg:grid-cols-4 xl:grid-cols-5">
       <article v-for="(book,index) in paginatedBooks" :key="book.id" @click="openDetail(book)" class="book-card cursor-pointer" :style="{animationDelay:(index%20)*28+'ms'}">
         <div class="cover-wrap aspect-[3/4]">
-          <img v-if="book.cover" :src="book.cover" :alt="book.title" class="h-full w-full object-cover" @error="book.coverError=true" v-show="!book.coverError">
+          <img v-if="book.cover" :src="book.cover" :alt="book.title" referrerpolicy="no-referrer" class="h-full w-full object-cover" @error="book.coverError=true" v-show="!book.coverError">
           <div v-if="!book.cover || book.coverError" class="flex h-full w-full flex-col items-center justify-center bg-[#e8e8e0] text-center">
             <span class="font-serif text-5xl font-light text-[#a5ad9f]">✳</span><span class="mt-4 text-xs tracking-wide text-[#92998d]">尚無封面</span>
           </div>
@@ -191,7 +191,7 @@ button{cursor:pointer}
       <label class="block"><span class="eyebrow mb-2 block">封面圖片網址</span><input v-model.trim="form.cover" type="url" placeholder="貼上封面圖片網址" class="field"></label>
       <div><span class="eyebrow mb-2 block">上傳封面</span><input type="file" accept="image/*" @change="uploadCover" class="block w-full text-[10px] text-[#7b857b] file:mr-2 file:border-0 file:bg-[#e9ede6] file:px-3 file:py-3 file:text-[10px]"></div>
     </div>
-    <div v-if="form.cover" class="flex items-start gap-3"><img :src="form.cover" alt="封面預覽" class="h-24 w-16 object-cover"><button type="button" @click="form.cover=''" class="border border-[#dedfd7] px-3 py-2 text-[10px]">移除封面</button></div>
+    <div v-if="form.cover" class="flex items-start gap-3"><img :src="form.cover" alt="封面預覽" referrerpolicy="no-referrer" class="h-24 w-16 object-cover"><button type="button" @click="form.cover=''" class="border border-[#dedfd7] px-3 py-2 text-[10px]">移除封面</button></div>
     <div class="grid gap-4 sm:grid-cols-2">
       <label class="block"><span class="eyebrow mb-2 block">閱讀狀態</span><select v-model="form.status" class="field"><option>未閱讀</option><option>已閱讀</option><option>追更中</option></select></label>
       <div><div class="mb-2 flex items-center justify-between"><span class="eyebrow">推薦評分</span><span class="text-sm star">{{Number(form.rating).toFixed(1)}} / 5</span></div><input v-model.number="form.rating" type="range" min="0" max="5" step="0.5" class="w-full accent-[#71816f]"><div class="flex justify-between text-xs text-[#a0a69e]"><span>0</span><span>5</span></div></div>
@@ -232,7 +232,7 @@ button{cursor:pointer}
 <section class="panel max-h-[92vh] w-full max-w-2xl overflow-y-auto p-5 safe-bottom sm:p-8">
   <div class="flex justify-end"><button @click="detailBook=null" class="border border-[#dedfd7] px-3 py-2 text-xs">✕</button></div>
   <div class="grid gap-6 sm:grid-cols-[180px_1fr]">
-    <div class="cover-wrap aspect-[3/4] max-h-[260px]"><img v-if="detailBook.cover" :src="detailBook.cover" class="h-full w-full object-cover"><div v-else class="flex h-full items-center justify-center font-serif text-5xl text-[#a5ad9f]">✳</div></div>
+    <div class="cover-wrap aspect-[3/4] max-h-[260px]"><img v-if="detailBook.cover" :src="detailBook.cover" referrerpolicy="no-referrer" class="h-full w-full object-cover"><div v-else class="flex h-full items-center justify-center font-serif text-5xl text-[#a5ad9f]">✳</div></div>
     <div class="flex flex-col justify-end">
       <p class="eyebrow">作品資料</p><h2 class="display-title mt-3 text-4xl leading-tight">{{detailBook.title}}</h2>
       <p class="mt-3 text-xs tracking-wide text-[#858b80]">{{detailBook.author||'作者未填寫'}}</p>
